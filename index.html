@@ -2218,15 +2218,15 @@ function renderPreviaImportacaoPlanilha(p){
   const a=atual.analise;
   const plano=planejarImportacaoPlanilha(state,p.id,a);
   const usadas=a.abas.filter(x=>x.itens>0).length;
-  const linhas=plano.novos.map(it=>\`<tr><td>${escapeHtml(it.nome)}</td><td>${escapeHtml(it.unidade)}</td><td>${it.cota}</td><td>${fmt(it.precoLicitado)}</td><td>${it.depreciacaoValor??'—'} ${it.depreciacaoValor?'meses':''}</td><td>${escapeHtml(it.fontes.map(f=>f.aba+' L'+f.linha).join(', '))}</td><td><span class="planilha-chip ok">Novo</span></td></tr>\`).join('');
-  const existentes=plano.existentes.map(x=>\`<tr><td>${escapeHtml(x.item.nome)}</td><td colspan="5" class="muted">Já existe neste contrato; o cadastro atual será preservado.</td><td><span class="planilha-chip">Ignorado</span></td></tr>\`).join('');
-  const abas=a.abas.map(x=>\`<tr><td>${escapeHtml(x.nome)}</td><td>${x.tabelas}</td><td>${x.itens}</td><td>${x.errosReferencia}</td><td><span class="planilha-chip ${x.itens?'ok':''}">${x.status}</span></td></tr>\`).join('');
-  const duplicados=a.duplicados.map(x=>\`<li><b>${escapeHtml(x.nome)}</b>: ${x.ocorrencias} ocorrências — será mantida somente a primeira.</li>\`).join('');
-  const divergencias=a.divergencias.map(x=>\`<li><b>${escapeHtml(x.nome)}</b>: registros repetidos possuem quantidade, preço, depreciação ou unidade diferentes; a primeira ocorrência foi mantida.</li>\`).join('');
-  const vigencia=a.vigencias.length?\`<div class="planilha-aviso">Informação contratual detectada: vigência de <b>${a.vigencias.join(' / ')} meses</b>. Nesta versão ela é apresentada para conferência e não altera automaticamente o contrato.</div>\`:'';
-  const refs=a.errosReferencia?\`<div class="planilha-aviso">Foram encontrados <b>${a.errosReferencia}</b> valores <code>#REF!</code> na pasta de trabalho. Eles são reportados, mas não bloqueiam itens válidos reconhecidos.</div>\`:'';
-  const conflitoExistente=plano.conflitos.length?\`<div class="planilha-aviso critico">Há ${plano.conflitos.length} item(ns) com cadastro duplicado já existente no M3. Esses itens não serão alterados.</div>\`:'';
-  return \`<div class="planilha-preview">
+  const linhas=plano.novos.map(it=>`<tr><td>${escapeHtml(it.nome)}</td><td>${escapeHtml(it.unidade)}</td><td>${it.cota}</td><td>${fmt(it.precoLicitado)}</td><td>${it.depreciacaoValor??'—'} ${it.depreciacaoValor?'meses':''}</td><td>${escapeHtml(it.fontes.map(f=>f.aba+' L'+f.linha).join(', '))}</td><td><span class="planilha-chip ok">Novo</span></td></tr>`).join('');
+  const existentes=plano.existentes.map(x=>`<tr><td>${escapeHtml(x.item.nome)}</td><td colspan="5" class="muted">Já existe neste contrato; o cadastro atual será preservado.</td><td><span class="planilha-chip">Ignorado</span></td></tr>`).join('');
+  const abas=a.abas.map(x=>`<tr><td>${escapeHtml(x.nome)}</td><td>${x.tabelas}</td><td>${x.itens}</td><td>${x.errosReferencia}</td><td><span class="planilha-chip ${x.itens?'ok':''}">${x.status}</span></td></tr>`).join('');
+  const duplicados=a.duplicados.map(x=>`<li><b>${escapeHtml(x.nome)}</b>: ${x.ocorrencias} ocorrências — será mantida somente a primeira.</li>`).join('');
+  const divergencias=a.divergencias.map(x=>`<li><b>${escapeHtml(x.nome)}</b>: registros repetidos possuem quantidade, preço, depreciação ou unidade diferentes; a primeira ocorrência foi mantida.</li>`).join('');
+  const vigencia=a.vigencias.length?`<div class="planilha-aviso">Informação contratual detectada: vigência de <b>${a.vigencias.join(' / ')} meses</b>. Nesta versão ela é apresentada para conferência e não altera automaticamente o contrato.</div>`:'';
+  const refs=a.errosReferencia?`<div class="planilha-aviso">Foram encontrados <b>${a.errosReferencia}</b> valores <code>#REF!</code> na pasta de trabalho. Eles são reportados, mas não bloqueiam itens válidos reconhecidos.</div>`:'';
+  const conflitoExistente=plano.conflitos.length?`<div class="planilha-aviso critico">Há ${plano.conflitos.length} item(ns) com cadastro duplicado já existente no M3. Esses itens não serão alterados.</div>`:'';
+  return `<div class="planilha-preview">
     <div class="planilha-preview-topo"><div><h3>Prévia da importação</h3><div class="muted">${escapeHtml(atual.arquivo)} · nenhuma alteração foi gravada ainda</div></div><span class="planilha-chip ok">Prévia obrigatória</span></div>
     <div class="planilha-resumo">
       <div><span class="muted">Abas consultadas</span><b>${a.abas.length}</b></div>
@@ -2237,12 +2237,12 @@ function renderPreviaImportacaoPlanilha(p){
       <div><span class="muted">Novos no contrato</span><b>${plano.novos.length}</b></div>
     </div>
     ${vigencia}${refs}${conflitoExistente}
-    ${a.duplicados.length?\`<details class="planilha-detalhes"><summary>Duplicidades encontradas (${a.duplicados.length} grupos)</summary><div><ul>${duplicados}</ul>${a.divergencias.length?\`<p><b>Divergências em ${a.divergencias.length} grupo(s):</b></p><ul>${divergencias}</ul>\`:''}</div></details>\`:''}
+    ${a.duplicados.length?`<details class="planilha-detalhes"><summary>Duplicidades encontradas (${a.duplicados.length} grupos)</summary><div><ul>${duplicados}</ul>${a.divergencias.length?`<p><b>Divergências em ${a.divergencias.length} grupo(s):</b></p><ul>${divergencias}</ul>`:''}</div></details>`:''}
     <details class="planilha-detalhes"><summary>Abas analisadas</summary><div class="overflow"><table><tr><th>Aba</th><th>Tabelas reconhecidas</th><th>Itens</th><th>#REF!</th><th>Status</th></tr>${abas}</table></div></details>
     <div class="overflow"><table><tr><th>Item</th><th>Unidade</th><th>Qtd. Contratada</th><th>Preço licitado</th><th>Depreciação</th><th>Origem</th><th>Status</th></tr>${linhas}${existentes}</table></div>
     <div class="planilha-aviso">A importação cadastra somente o Inventário Dinâmico. Solicitações mensais e entregas são lidas para análise, mas não geram movimentações nesta versão.</div>
     <div class="acoes"><button class="icon" onclick="cancelarImportacaoPlanilha()">Cancelar</button><button class="action" onclick="confirmarImportacaoPlanilha(${arg(p.id)})" ${!plano.novos.length?'disabled':''}>Importar ${plano.novos.length} item(ns) único(s)</button></div>
-  </div>\`;
+  </div>`;
 }
 async function confirmarImportacaoPlanilha(projetoId){
   const atual=importacaoPlanilhaAtual;
