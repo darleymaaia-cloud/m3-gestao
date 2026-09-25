@@ -2340,6 +2340,8 @@ function renderProjeto(p){
   const r = resumoProjeto(p.itens, lp);
   const opcoesUnidade = (sel)=> UNIDADES.map(u=>`<option value="${u}" ${u===sel?'selected':''}>${u}</option>`).join('');
   const contratoVinculado = state.contratos.find(c=>mesmoId(c.id,p.contratoId));
+  const podeImportarPlanilha=podeAcao('centro_custo','inserir')||podeAcao('centro_custo','editar');
+  const acoesPlanilha=`<div class="contrato-acoes-planilha">${podeImportarPlanilha?'<button class="action" onclick="abrirImportacaoPlanilha('+arg(p.id)+')">Importar planilha</button>':''}<button class="icon" onclick="exportarPlanilhaContrato(${arg(p.id)})">Exportar planilha</button><input id="importador-planilha-arquivo" type="file" accept=".xlsx,.xls,.csv" hidden onchange="processarArquivoPlanilha(event)"></div>`;
 
   const linhasItens = p.itens.map(original=>{
     const movimentosItem = lp.filter(l=>String(l.itemId)===String(original.itemId));
@@ -2370,7 +2372,7 @@ function renderProjeto(p){
   return `
   <div class="contrato-resumo">
   <section>
-    ${renderIdentidade(String(p.nome || '').trim() || contratoVinculado?.numero || 'Contrato')}<h2>Dados do Contrato / Centro de Custo</h2><button class="icon" onclick="excluirCentroCusto(${arg(p.id)})">Excluir Centro de Custo</button>
+    ${renderIdentidade(String(p.nome || '').trim() || contratoVinculado?.numero || 'Contrato')}${acoesPlanilha}<h2>Dados do Contrato / Centro de Custo</h2><button class="icon" onclick="excluirCentroCusto(${arg(p.id)})">Excluir Centro de Custo</button>
     <div class="row">
       <div class="field">Nome<input value="${escapeHtml(p.nome)}" onchange="editProjeto(${arg(p.id)},'nome',this.value)"></div>
       <div class="field">Gestor<input value="${escapeHtml(p.gestor)}" onchange="editProjeto(${arg(p.id)},'gestor',this.value)"></div>
@@ -2390,8 +2392,8 @@ function renderProjeto(p){
   <section>
     <h2>Inventário Dinâmico</h2>
     <p class="muted">Saldo = Qtd. Contratada + entradas − saídas. O saldo acompanha as alterações da previsão e das movimentações.</p>
+    ${renderPreviaImportacaoPlanilha(p)}
     ${renderCargaNI(p)}
-    ${renderCargaEMBRAPA(p)}
     ${renderCargaPMB(p)}
     <div class="overflow"><table>
       <tr><th>Item</th><th>Unidade (SI)</th><th>Preço licitado</th><th>Qtd. Contratada</th><th>Depreciação</th><th>Saldo</th><th>Status</th><th>Ações</th></tr>
