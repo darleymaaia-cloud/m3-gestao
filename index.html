@@ -638,6 +638,26 @@ main>section,.contrato-resumo>section,.cards>.card{
 .status-nuvem-text{color:currentColor;font-weight:750;white-space:nowrap;}
 @media(max-width:720px){.m3-brand-logo{width:36px;height:36px;flex-basis:36px}.m3-brand-wordmark{font-size:1.42rem}}
 
+
+/* --- Importador inteligente de planilhas v1 --- */
+.contrato-acoes-planilha{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.1rem 0 .9rem;}
+.planilha-preview{margin:1rem 0;padding:1rem;border:1px solid color-mix(in srgb,var(--accent) 22%,var(--border));border-radius:14px;background:color-mix(in srgb,var(--accent) 3%,var(--surface));box-shadow:var(--m3-shadow-sm);}
+.planilha-preview-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.85rem;}
+.planilha-preview-topo h3{margin:0 0 .2rem;font-size:.98rem;color:var(--text);}
+.planilha-resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.65rem;margin:.8rem 0;}
+.planilha-resumo>div{padding:.72rem .78rem;border:1px solid var(--border);border-radius:10px;background:var(--surface);}
+.planilha-resumo b{display:block;font-size:1.12rem;color:var(--text);}
+.planilha-aviso{padding:.65rem .75rem;border-left:3px solid var(--accent-2);background:color-mix(in srgb,var(--accent-2) 6%,transparent);border-radius:0 8px 8px 0;font-size:.78rem;color:var(--muted);margin:.65rem 0;}
+.planilha-aviso.critico{border-left-color:var(--danger);background:color-mix(in srgb,var(--danger) 6%,transparent);}
+.planilha-detalhes{margin:.65rem 0;border:1px solid var(--border);border-radius:10px;background:var(--surface);}
+.planilha-detalhes>summary{cursor:pointer;padding:.62rem .72rem;font-weight:700;font-size:.8rem;color:var(--text);}
+.planilha-detalhes>div{padding:0 .72rem .72rem;}
+.planilha-chip{display:inline-flex;align-items:center;padding:.15rem .42rem;border-radius:7px;border:1px solid var(--border);font-size:.69rem;font-weight:700;background:var(--bg);color:var(--muted);}
+.planilha-chip.ok{color:var(--ok);background:var(--ok-bg);border-color:transparent;}
+.planilha-preview table{font-size:.79rem;}
+.planilha-preview .acoes{display:flex;justify-content:flex-end;gap:.45rem;flex-wrap:wrap;margin-top:.85rem;}
+@media(max-width:720px){.contrato-acoes-planilha{align-items:stretch}.contrato-acoes-planilha button{flex:1 1 auto}.planilha-preview{padding:.8rem}}
+
 </style>
 <script>
 function definirTemaM3(tema){
@@ -655,6 +675,7 @@ function definirTemaM3(tema){
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.1/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <div id="login-screen" class="login-screen">
