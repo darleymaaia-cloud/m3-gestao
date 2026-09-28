@@ -1,0 +1,20 @@
+name: Export integrated M3 HTML
+on:
+  push:
+    branches:
+      - "staging/m3-integrado-setores-layout-2026-09-28"
+  workflow_dispatch:
+
+jobs:
+  export-html:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout staging branch
+        uses: actions/checkout@v4
+      - name: Upload integrated HTML
+        uses: actions/upload-artifact@v4
+        with:
+          name: M3-INTEGRADO-Completo-Homologacao
+          path: M3-integrado-homologacao.html
+          if-no-files-found: error
+          retention-days: 7
