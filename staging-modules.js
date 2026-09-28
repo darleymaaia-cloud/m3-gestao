@@ -493,6 +493,7 @@ moduloDaAba=function(id){
   return STAGE_CORE.moduloDaAba(id);
 };
 podeAcessarAba=function(id){
+  if(id==='administracao')return false;
   if(id==='requisicoes')return podeAdministrar()||podeAcao('centro_custo','visualizar');
   if(id==='estoque_req')return podeAdministrar()||podeAcao('inventario','visualizar');
   if(id==='compras')return podeAdministrar()||papelAtual()==='operador';
@@ -507,6 +508,7 @@ primeiraAbaPermitida=function(){
 renderNav=function(){
   STAGE_CORE.renderNav();
   const nav=document.getElementById('nav');if(!nav)return;
+  [...nav.querySelectorAll('button')].filter(b=>b.textContent.trim()==='Usuários e Acessos').forEach(b=>b.remove());
   const extras=[['requisicoes','Requisições'],['estoque_req','Estoque'],['compras','Compras']].filter(([id])=>podeAcessarAba(id));
   for(const [id,label] of extras){
     const b=document.createElement('button');
