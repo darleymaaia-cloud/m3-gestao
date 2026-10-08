@@ -72,7 +72,7 @@ begin
     or v_ref !~ '^[A-Za-z0-9_-]+$' then
     raise exception 'Referencia de entrega invalida';
   end if;
-  if jsonb_typeof(p_itens) <> 'array' then
+  if coalesce(jsonb_typeof(p_itens),'null') <> 'array' then
     raise exception 'Itens de entrega devem formar um array';
   end if;
   if jsonb_array_length(p_itens)=0 then raise exception 'Entrega sem itens'; end if;
