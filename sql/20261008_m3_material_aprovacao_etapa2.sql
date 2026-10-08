@@ -34,8 +34,10 @@ begin
   if v_req.status <> 'pendente' then
     raise exception 'Requisicao ja analisada (estado: %)',v_req.status;
   end if;
-  if jsonb_typeof(v_req.payload->'itens') <> 'array'
-     or jsonb_array_length(v_req.payload->'itens') = 0 then
+  if coalesce(jsonb_typeof(v_req.payload->'itens'),'null') <> 'array' then
+    raise exception 'Requisicao sem lista de itens valida';
+  end if;
+  if jsonb_array_length(v_req.payload->'itens') = 0 then
     raise exception 'Requisicao sem itens validos';
   end if;
   if coalesce(v_req.projeto_id,'') = '' then raise exception 'Projeto/centro nao identificado'; end if;
