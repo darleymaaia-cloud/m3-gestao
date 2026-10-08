@@ -167,7 +167,7 @@ begin
          (requisicao_id,centro_id,item_id,tipo,quantidade,
           referencia_idempotencia,metadados)
       values(v_req.id,v_res.centro_id,v_item_id,'entrega_regular',v_regular,
-        'entrega:'||v_ref||':'||v_item_id||':regular',
+        v_req.id||':entrega:'||v_ref||':'||v_item_id||':regular',
         jsonb_build_object('movimentacao_id',v_mov_id,'referencia_entrega',v_ref));
     end if;
     if v_excepcional>0 then
@@ -175,7 +175,7 @@ begin
          (requisicao_id,centro_id,item_id,tipo,quantidade,
           referencia_idempotencia,metadados)
       values(v_req.id,v_res.centro_id,v_item_id,'entrega_excepcional',v_excepcional,
-        'entrega:'||v_ref||':'||v_item_id||':excepcional',
+        v_req.id||':entrega:'||v_ref||':'||v_item_id||':excepcional',
         jsonb_build_object('movimentacao_id',v_mov_id,'referencia_entrega',v_ref));
     end if;
 
