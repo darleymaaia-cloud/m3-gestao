@@ -81,16 +81,17 @@ begin
   select * into v_req from public.m3_requisicoes_estoque
     where id=p_requisicao_id for update;
   if not found then raise exception 'Requisicao nao encontrada'; end if;
-  if v_req.status not in ('aprovado','aguardando_excecao','atendido_parcial') then
-    raise exception 'Requisicao nao esta liberada para entrega (estado: %)',v_req.status;
-  end if;
-
+  -- Verificar idempotencia ANTES do status final. Uma repeticao apos
+  -- a conclusao da requisicao deve ser reconhecida, nunca reexecutada.
   -- Repeticao da mesma referencia nunca produz uma segunda baixa fisica.
   if exists (select 1 from public.m3_material_eventos
      where requisicao_id=v_req.id and metadados->>'referencia_entrega'=v_ref
        and tipo in ('entrega_regular','entrega_excepcional')) then
     return jsonb_build_object('id',v_req.id,'duplicado',true,
       'mensagem','Entrega ja registrada. Nenhuma nova movimentacao executada.');
+  end if;
+  if v_req.status not in ('aprovado','aguardando_excecao','atendido_parcial') then
+    raise exception 'Requisicao nao esta liberada para entrega (estado: %)',v_req.status;
   end if;
 
   -- Todos os itens sao processados dentro da mesma transacao PostgreSQL.
@@ -128,7 +129,10 @@ begin
     select * into v_item from public.inv_itens
       where id=v_vinc.inv_item_id for update;
     if not found then raise exception 'Item de estoque vinculado nao encontrado'; end if;
-    if lower(btrim(v_item.unidade)) <> lower(btrim(
+    if coalesce(btrim(v_item.unidade),'') = '' then
+      raise exception 'Item de estoque % sem unidade cadastrada',v_vinc.inv_item_id;
+    end if;
+    if lower(btrim(v_item.unidade)) is distinct from lower(btrim(
       (select unidade from public.gdc_itens_centro
        where centro_id=v_res.centro_id and item_id=v_res.item_id)
     )) then
