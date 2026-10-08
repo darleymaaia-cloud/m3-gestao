@@ -2676,23 +2676,24 @@ table.m3-table{width:100%;border-collapse:separate!important;border-spacing:0;ta
             proj.itens.forEach(item => {
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-800/40 transition';
+                const itemIdSeguro = escapeHtmlCompra(item.id);
                 tr.innerHTML = `
                     <td class="p-3 font-medium text-slate-200">
-                        ${item.nome}
-                        <div class="text-[10px] text-slate-500">Saldo em Estoque: ${item.inventarioAtual} ${item.unidade || 'UN'}</div>
+                        ${escapeHtmlCompra(item.nome)}
+                        <div class="text-[10px] text-slate-500">Saldo em Estoque: ${Number(item.inventarioAtual) || 0} ${escapeHtmlCompra(item.unidade || 'UN')}</div>
                     </td>
                     <td class="p-3 text-center text-slate-400 font-mono font-semibold">${item.quantidadeContratada ?? 0}</td>
                     <td class="p-3 text-center font-mono font-semibold ${Number(item.saldoContratual) < 0 ? 'text-red-400' : 'text-sky-300'}">${Number(item.saldoContratual)}</td>
                     <td class="p-3 text-center">
-                        <input type="number" min="0" step="1" value="0" id="input_qtd_${item.id}" 
-                            oninput="validarAlertaCota('${proj.id}', '${item.id}')"
+                        <input type="number" min="0" step="1" value="0" id="input_qtd_${itemIdSeguro}" 
                             class="w-20 bg-slate-950 border border-slate-700 rounded-lg text-center px-2 py-1 text-xs text-slate-100 focus:border-brand-500 focus:outline-none">
                     </td>
-                    <td class="p-3 text-center" id="alerta_col_${item.id}">
+                    <td class="p-3 text-center" id="alerta_col_${itemIdSeguro}">
                         <span class="text-xs text-slate-600">-</span>
                     </td>
                 `;
                 tbody.appendChild(tr);
+                tr.querySelector('input[type="number"]')?.addEventListener('input', () => validarAlertaCota(proj.id, item.id));
             });
         }
 
