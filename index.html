@@ -1958,7 +1958,11 @@ table.m3-table{width:100%;border-collapse:separate!important;border-spacing:0;ta
                             nome: it.nome,
                             unidade: it.unidade || inv?.unidade || 'UN',
                             cota: Number(it.cota || 0),
-                            saldoContratual: Number(it.saldo ?? it.cota ?? 0),
+                            saldoFinanceiroContrato: Number(it.saldo ?? it.cota ?? 0),
+                            quantidadeContratada: Math.max(0, Number(it.quantidade ?? 0)),
+                            // Etapa 1: limite quantitativo importado. O saldo liquido
+                            // sera calculado pelas reservas/entregas no backend.
+                            saldoContratual: Math.max(0, Number(it.quantidade ?? 0)),
                             inventarioAtual: Math.max(0, calcularSaldoInventarioM3(snapshot, inv)),
                             legacyItemId: it.itemId,
                             legacyInvItemId: inv?.id || null
@@ -2511,8 +2515,8 @@ table.m3-table{width:100%;border-collapse:separate!important;border-spacing:0;ta
                 } else {
                     base = 'solicitacao-material-itens';
                     const projId=document.getElementById('solicitacaoProjetoSelect')?.value; const p=appData.projetos.find(x=>String(x.id)===String(projId));
-                    cab=['Projeto','Contrato','Gestor','Material','Unidade','Prev. Contrato','Saldo contratual','Estoque atual'];
-                    (p?.itens||[]).forEach(it=>linhas.push([p?.nome||'',p?.codigo||'',p?.gestor||'',it.nome||'',it.unidade||'UN',it.cota??0,it.saldoContratual??0,it.inventarioAtual??0,document.getElementById('solicitacaoJustificativa')?.value||'']));
+                    cab=['Projeto','Contrato','Gestor','Material','Unidade','Quantidade contratada','Disponível contratual (pré-reservas)','Estoque atual'];
+                    (p?.itens||[]).forEach(it=>linhas.push([p?.nome||'',p?.codigo||'',p?.gestor||'',it.nome||'',it.unidade||'UN',it.quantidadeContratada??0,it.saldoContratual??0,it.inventarioAtual??0,document.getElementById('solicitacaoJustificativa')?.value||'']));
                 }
             } else if (tabId === 'estoque') {
                 base='gestao-estoque-requisicoes'; cab=['Nº Solicitação','Data','Projeto','Contrato','Material','Quantidade solicitada','Unidade','Estoque atual','Status'];
@@ -2677,7 +2681,7 @@ table.m3-table{width:100%;border-collapse:separate!important;border-spacing:0;ta
                         ${item.nome}
                         <div class="text-[10px] text-slate-500">Saldo em Estoque: ${item.inventarioAtual} ${item.unidade || 'UN'}</div>
                     </td>
-                    <td class="p-3 text-center text-slate-400 font-mono font-semibold">${item.cota}</td>
+                    <td class="p-3 text-center text-slate-400 font-mono font-semibold">${item.quantidadeContratada ?? 0}</td>
                     <td class="p-3 text-center font-mono font-semibold ${Number(item.saldoContratual) < 0 ? 'text-red-400' : 'text-sky-300'}">${Number(item.saldoContratual)}</td>
                     <td class="p-3 text-center">
                         <input type="number" min="0" step="1" value="0" id="input_qtd_${item.id}" 
