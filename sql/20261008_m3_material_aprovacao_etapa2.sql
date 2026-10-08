@@ -41,6 +41,14 @@ begin
     raise exception 'Requisicao sem itens validos';
   end if;
   if coalesce(v_req.projeto_id,'') = '' then raise exception 'Projeto/centro nao identificado'; end if;
+  -- Validar tambem no banco: nao confiar apenas no formulario HTML.
+  if coalesce(v_req.payload->>'projetoId','') <> v_req.projeto_id then
+    raise exception 'Projeto da requisicao diverge do contrato selecionado';
+  end if;
+  if char_length(btrim(coalesce(v_req.payload->>'justificativa',''))) < 10
+     or char_length(btrim(coalesce(v_req.payload->>'justificativa',''))) > 2000 then
+    raise exception 'Justificativa obrigatoria de 10 a 2000 caracteres';
+  end if;
 
   -- Ordem estavel previne inversao de travas entre requisicoes concorrentes.
   for v_item in select e.value from jsonb_array_elements(v_req.payload->'itens') e(value)
