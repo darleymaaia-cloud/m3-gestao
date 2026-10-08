@@ -145,10 +145,12 @@ begin
 
       insert into public.m3_material_eventos
         (requisicao_id,centro_id,item_id,tipo,quantidade,
-         referencia_idempotencia,justificativa)
+         referencia_idempotencia,justificativa,metadados)
       values(v_res.requisicao_id,v_res.centro_id,v_res.item_id,
         'autorizacao_excepcional',v_excedente,
-        v_req.id||':'||v_res.item_id||':excecao-autorizada',v_reason);
+        v_req.id||':'||v_res.item_id||':excecao-autorizada',v_reason,
+        jsonb_build_object('valor_unitario_referencia',v_res.valor_unitario_referencia,
+          'valor_excedente_estimado',v_excedente*v_res.valor_unitario_referencia));
 
       v_total := v_total + v_excedente;
     end if;
