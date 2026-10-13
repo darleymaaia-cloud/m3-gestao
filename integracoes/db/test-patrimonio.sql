@@ -26,7 +26,7 @@ do $$ begin
  if (select count(*) from public.m3_lab_projetos)<>1 then raise exception 'Isolamento gestor A falhou'; end if;
  insert into lab_resultados values('gestor A só vê seu projeto',true);
  begin
-   perform public.m3_lab_propor_ativo('20000000-0000-4000-8000-000000000002','PAT','Ataque entre projetos',100);
+   perform public.m3_lab_propor_ativo_v2(gen_random_uuid(),'20000000-0000-4000-8000-000000000002','PAT','Ataque entre projetos',100);
    raise exception 'Escrita entre projetos permitida';
  exception when insufficient_privilege then insert into lab_resultados values('escrita entre projetos negada',true); end;
  begin
@@ -38,13 +38,13 @@ do $$ begin
    raise exception 'Escalada de privilégio permitida';
  exception when insufficient_privilege then insert into lab_resultados values('perfil protegido',true); end;
  begin
-   perform public.m3_lab_propor_ativo('20000000-0000-4000-8000-000000000001','PAT','Valor inválido',-1);
+   perform public.m3_lab_propor_ativo_v2(gen_random_uuid(),'20000000-0000-4000-8000-000000000001','PAT','Valor inválido',-1);
    raise exception 'Valor negativo permitido';
  exception when check_violation then insert into lab_resultados values('valor negativo negado',true); end;
 end $$;
 insert into lab_contexto(tipo,proposta) values
- ('PAT',public.m3_lab_propor_ativo('20000000-0000-4000-8000-000000000001','PAT','Equipamento fictício',10000)),
- ('FRT',public.m3_lab_propor_ativo('20000000-0000-4000-8000-000000000001','FRT','Veículo fictício',20000));
+ ('PAT',public.m3_lab_propor_ativo_v2(gen_random_uuid(),'20000000-0000-4000-8000-000000000001','PAT','Equipamento fictício',10000)),
+ ('FRT',public.m3_lab_propor_ativo_v2(gen_random_uuid(),'20000000-0000-4000-8000-000000000001','FRT','Veículo fictício',20000));
 do $$ begin
  if (select count(*) from public.m3_lab_ativos)<>0 then raise exception 'Proposta gerou ativo'; end if;
  insert into lab_resultados values('proposta não gera PAT/FRT',true);
@@ -107,7 +107,7 @@ reset role;
 set local role anon;
 do $$ begin
  begin
-   perform public.m3_lab_propor_ativo('20000000-0000-4000-8000-000000000001','PAT','Anônimo',10);
+   perform public.m3_lab_propor_ativo_v2(gen_random_uuid(),'20000000-0000-4000-8000-000000000001','PAT','Anônimo',10);
    raise exception 'RPC anônimo permitido';
  exception when insufficient_privilege then null; end;
 end $$;
@@ -115,3 +115,5 @@ reset role;
 insert into lab_resultados values('RPC anônimo negado',true);
 select json_build_object('total',(select count(*) from lab_resultados),'testes',(select json_agg(r order by teste) from lab_resultados r),'dados_ficticios','rollback ao final') as resultado;
 rollback;
+
+
