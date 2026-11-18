@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
@@ -30,10 +31,48 @@ assert.match(legacy, /function linhasGdcContratos\(s\)[\s\S]*?ativo:c\.ativo!==f
 assert.match(legacy, /function montarEstadoNuvem\(d\)[\s\S]*?ativo:p\.ativo!==false[\s\S]*?ativo:c\.ativo!==false/);
 assert.match(legacy, /saldo_financeiro_ajuste:Number\(p\.saldoFinanceiroAjuste\)\|\|0/);
 assert.match(legacy, /saldoFinanceiroAjuste:Number\(p\.saldo_financeiro_ajuste\)\|\|0/);
-assert.match(legacy, /function linhasParaItens\([\s\S]*?cota:iPrev>=0\?Math\.max\(0,valorNumero\(row\[iPrev\]\)\)/);
+assert.match(legacy, /function linhasParaItens\([\s\S]*?cotaImportada=iPrev>=0\?Math\.max\(0,valorNumero\(row\[iPrev\]\)\):quantidadeImportada/);
+assert.match(legacy, /valorTotalImportado\/\(cotaImportada\|\|quantidadeImportada\)/);
 assert.match(legacy, /cota:cotaContrato,saldo:cotaContrato/);
 assert.match(legacy, /function editarSaldoFinanceiroProjeto\(id\)[\s\S]*?projeto\.saldoFinanceiroAjuste=/);
 assert.match(legacy, /function renderMovimentacao\(\)[\s\S]*?state\.projetos\.filter\(p=>p\.ativo!==false/);
+assert.match(legacy, /function renderContratos\(\)[\s\S]*?projetosDoContrato\.find\(p=>p\.ativo!==false\)\|\|\(contratosMostrarArquivados\?projetosDoContrato\[0\]:undefined\)/);
+assert.match(legacy, /projetosParaSaldo=c\.ativo===false\?projetosDoContrato:projetosDoContrato\.filter\(p=>p\.ativo!==false\)/);
+
+// Exercise the real spreadsheet parser with an item total and no unit-price column.
+const importStart = legacy.indexOf('const ALIASES_IMPORT={');
+const importEnd = legacy.indexOf('\nfunction deduplicarImportacao', importStart);
+assert.ok(importStart >= 0 && importEnd > importStart, 'legacy app must expose its contract spreadsheet parser');
+const headerKey = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const importContext = {
+  normalizarCabecalho: headerKey,
+  colunaPorAliases(headers, aliases) {
+    const keys = new Set(aliases.map(headerKey));
+    return headers.findIndex(header => keys.has(headerKey(header)));
+  },
+  valorNumero(value) {
+    if (typeof value === 'number') return value;
+    const normalized = String(value ?? '').replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
+    return Number(normalized) || 0;
+  },
+  depParse: () => ({ valor: null, unidade: 'meses' })
+};
+vm.runInNewContext(`${legacy.slice(importStart, importEnd)}\nglobalThis.parseRows = linhasParaItens;`, importContext);
+const imported = importContext.parseRows([
+  ['Descrição do item', 'Quantidade', 'Prev. Contrato', 'Unidade', 'Valor Total'],
+  ['Material de teste', 5, 12, 'un', 'R$ 1.234,56']
+]);
+assert.equal(imported.length, 1);
+assert.equal(imported[0].cota, 12);
+assert.equal(imported[0].preco, 102.88, 'unit price should derive from item total / contract forecast');
+
+const summaryStart = legacy.indexOf('function resumoProjeto(');
+const summaryEnd = legacy.indexOf('\n}\n', summaryStart) + 2;
+assert.ok(summaryStart >= 0 && summaryEnd > summaryStart);
+const importedProjectItem = { itemId: '1', cota: imported[0].cota, saldo: imported[0].cota, precoLicitado: imported[0].preco };
+const summaryContext = { saldoContratual: item => item.saldo };
+vm.runInNewContext(`${legacy.slice(summaryStart, summaryEnd)}\nglobalThis.summary = resumoProjeto(${JSON.stringify([importedProjectItem])}, [], 0);`, summaryContext);
+assert.equal(summaryContext.summary.saldoFinanceiro, 1234.56, 'imported contract balance should calculate to the spreadsheet item total');
 
 assert.match(html, /ativo: p\.ativo !== false/);
 assert.match(html, /projetosAtivos\.forEach\(p =>/);
@@ -62,4 +101,14 @@ const items = [{centro_id:'A', item_id:'0', nome:'ROCADEIRA'}];
 const itemDiff = diffRows(items, items, row => row.centro_id + '|' + row.item_id);
 assert.equal(itemDiff.deletes.length, 0, 'archiving must not delete project items');
 
-console.log('OK: projeto/contrato arquivam e restauram; itens e histórico permanecem; novas operações filtram projetos arquivados.');
+const empresaMigration = fs.readFileSync(path.join(root, 'supabase/migrations/20261118195216_add_empresa_to_gdc_contratos.sql'), 'utf8');
+assert.match(legacy, /Empresa contratante<select id="nc-empresa" required>[\s\S]*?value="Palmácea"[\s\S]*?value="Uniserve"/);
+assert.match(legacy, /const empresa=document\.getElementById\('nc-empresa'\)[\s\S]*?!\['Palmácea','Uniserve'\]\.includes\(empresa\)[\s\S]*?const c=\{id,numero,empresa,/);
+assert.match(legacy, /empresa:\['Palmácea','Uniserve'\]\.includes\(c\.empresa\)\?c\.empresa:null/);
+assert.match(legacy, /id:c\.id,numero:c\.numero,empresa:c\.empresa\|\|''/);
+assert.match(legacy, /Empresa não informada/);
+assert.match(empresaMigration, /add column if not exists empresa text/i);
+assert.match(empresaMigration, /check \(empresa is null or empresa in \('Palmácea', 'Uniserve'\)\)/i);
+
+console.log('OK: arquivamento, exclusão, saldo financeiro e empresa do contrato.');
+
