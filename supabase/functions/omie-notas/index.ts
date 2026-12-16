@@ -62,7 +62,12 @@ async function chamarOmie(empresa: Empresa, call: string, param: Record<string, 
     body: JSON.stringify({ call, app_key: appKey, app_secret: appSecret, param: [param] }),
     signal: AbortSignal.timeout(25_000),
   });
-  if (!response.ok) throw new Error("Não foi possível consultar o Omie agora. Tente novamente em instantes.");
+  if (!response.ok) {
+    const mensagem = response.status === 401 || response.status === 403
+      ? `O Omie recusou a autenticação/autorização da API (HTTP ${response.status}).`
+      : `A API Omie respondeu com HTTP ${response.status}.`;
+    throw new Error(mensagem);
+  }
   const data = await response.json() as Record<string, unknown>;
   return respostaOmie(data);
 }
@@ -255,3 +260,4 @@ Deno.serve(async (req: Request) => {
     return resposta(400, { error: message }, origin);
   }
 });
+
